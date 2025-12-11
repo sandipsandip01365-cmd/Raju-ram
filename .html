@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenEra Farm - Your Farming Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Custom styles for the active navigation item */
+        .nav-item.active {
+            @apply bg-green-700 text-white shadow-lg;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center">
+            <h1 class="text-3xl font-bold text-green-800 mb-2 sm:mb-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 inline-block mr-2 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.615 14.15l-.266-.265a.5.5 0 01.707-.707l.265.266 1.414 1.414.266-.265a.5.5 0 01.707.707l-1.414 1.414-.265.266a.5.5 0 01-.707-.707l.265-.266-1.414-1.414zM10 14a4 4 0 100-8 4 4 0 000 8z" clip-rule="evenodd" />
+                </svg>
+                GreenEra Farm
+            </h1>
+            <nav id="navbar" class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <div id="content-container"></div>
+    </main>
+
+    <footer class="bg-green-800 text-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
+            <p> GreenEra Farm Empowering Farmers with Knowledge.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data for navigation and page content
+        const pages = {
+            'Home': {
+                title: "Empowering Agriculture Through Information",
+                content: `
+                    <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-green-600">
+                        <h2 class="text-3xl font-bold text-green-800 mb-4">Welcome to GreenEra Farm!</h2>
+                        <p class="text-gray-700 leading-relaxed mb-6">
+                            GreenEra Farm is dedicated to providing farmers with crucial, up-to-date information on farming techniques, crop management, and market pricing. Our goal is to make agriculture smarter, more sustainable, and more profitable for you.
+                        </p>
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-3">Focus on Sustainability and Efficiency</h3>
+                        <ul class="list-disc list-inside text-gray-600 space-y-2 ml-4">
+                            <li><strong class="text-green-600">Soil Health:</strong> Understanding your soil is the first step to a great yield. Regular testing is vital.</li>
+                            <li><strong class="text-green-600">Water Management:</strong> Techniques like drip irrigation and rainwater harvesting conserve water and ensure consistent crop growth.</li>
+                            <li><strong class="text-green-600">Integrated Pest Management (IPM):</strong> Minimize chemical use by prioritizing prevention and biological controls.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            'Weather & Advisory': {
+                title: "7-Day Weather Forecast and Farming Advisory",
+                content: `
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border-t-4 border-blue-500">
+                        <h2 class="text-3xl font-bold text-blue-700 mb-4 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-2 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 2a1 1 0 01.87.502l.711 1.233a1 1 0 11-1.74 1.002l-.71-.125a1 1 0 01.54-1.61zM6.13 5.735a1 1 0 011.74 1.002l-.71.125a1 1 0 01-1.54-1.258l.51-.87a1 1 0 01.37-.5zM17 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zm-3.666 4.908a1 1 0 11-1.74 1.002l-.71-.125a1 1 0 01.54-1.61l.71.125a1 1 0 011.192.618zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zm8.71 4.265a1 1 0 01-.37.5l-.51.87a1 1 0 11-1.74-1.002l.71-.125a1 1 0 011.54 1.258zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
+                            7-Day Temperature Trend
+                        </h2>
+                        <div class="relative h-96">
+                            <canvas id="weatherChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-green-600">
+                        <h3 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                            </svg>
+                            Farming Advisory
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-green-50 rounded-lg border border-green-200">
+                                <h4 class="font-semibold text-lg text-green-800 mb-1">Upcoming High Temperatures</h4>
+                                <p class="text-gray-600 text-sm">Advice: **Increase irrigation frequency** slightly, especially during midday hours. Apply **mulch** to conserve soil moisture. Avoid spraying pesticides during the hottest part of the day.</p>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-lg border border-green-200">
+                                <h4 class="font-semibold text-lg text-green-800 mb-1">Clear Skies & Low Rainfall Probability</h4>
+                                <p class="text-gray-600 text-sm">Advice: Good period for **harvesting mature crops** and applying **basal dose fertilizer**. Monitor for potential spider mite and aphid outbreaks in dry conditions.</p>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-lg border border-green-200">
+                                <h4 class="font-semibold text-lg text-green-800 mb-1">Wind Conditions</h4>
+                                <p class="text-gray-600 text-sm">Advice: Secure young saplings and trellising structures. Wind can increase evapotranspiration; ensure water supply is adequate.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            'Fertilizer Guide & Prices': {
+                title: "Fertilizer Market Watch and Application Guide",
+                content: `
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border-t-4 border-yellow-500">
+                        <h2 class="text-3xl font-bold text-yellow-700 mb-4">Recent Fertilizer Prices (Indicative)</h2>
+                        <p class="text-sm text-gray-500 mb-4">
+                            The prices below are approximate Maximum Retail Prices (MRP) for subsidized fertilizers (as of recent market data in India) and are subject to change based on location, supplier, and government policy. Always verify local rates.
+                        </p>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fertilizer Type</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Packaging Size</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Approx. Price Range (INR)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Primary Nutrients</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr class="hover:bg-yellow-50">
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Urea (46% N)</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">45/50 Kg Bag</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-green-600 font-semibold">₹270 - ₹280</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">Nitrogen (N)</td>
+                                    </tr>
+                                    <tr class="hover:bg-yellow-50">
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">DAP (18-46-0)</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">50 Kg Bag</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-green-600 font-semibold">₹1125 - ₹1350</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">N, Phosphorus (P)</td>
+                                    </tr>
+                                    <tr class="hover:bg-yellow-50">
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">NPK Complex (10-26-26)</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">50 Kg Bag</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-green-600 font-semibold">₹1030 - ₹1470</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">N, P, Potassium (K)</td>
+                                    </tr>
+                                    <tr class="hover:bg-yellow-50">
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Muriate of Potash (MOP)</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">50 Kg Bag</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-green-600 font-semibold">₹800 - ₹950</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">Potassium (K)</td>
+                                    </tr>
+                                     <tr class="hover:bg-yellow-50">
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Single Super Phosphate (SSP)</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">50 Kg Bag</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-green-600 font-semibold">₹400 - ₹500</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">Phosphorus (P), Sulfur (S)</td>
+                                    </tr>
+                                    <tr class="hover:bg-yellow-50">
+                                        <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Calcium Ammonium Nitrate (CAN)</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">50 Kg Bag</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-green-600 font-semibold">₹600 - ₹750</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">Nitrogen (N), Calcium (Ca)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 rounded-xl shadow-lg p-6 mb-8 border-t-4 border-orange-500">
+                        <h3 class="text-2xl font-bold text-orange-700 mb-4 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m-3 3v6m-2-2h4M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            Fertilizer Requirement Calculator
+                        </h3>
+                        <p class="text-gray-700 mb-4">
+                            Calculate the total amount of fertilizer (in kg) you need to apply based on your crop's nutrient requirement and the nutrient composition of your chosen fertilizer.
+                        </p>
+                        <form id="fertilizer-calc" class="space-y-4">
+                            <div class="grid md:grid-cols-3 gap-4 bg-orange-100 p-4 rounded-lg">
+                                <h4 class="col-span-full font-semibold text-lg text-orange-800">1. Required N-P-K (kg/acre)</h4>
+                                <div>
+                                    <label for="req-n" class="block text-sm font-medium text-gray-700">Nitrogen (N)</label>
+                                    <input type="number" id="req-n" value="60" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="req-p" class="block text-sm font-medium text-gray-700">Phosphorus (P)</label>
+                                    <input type="number" id="req-p" value="40" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="req-k" class="block text-sm font-medium text-gray-700">Potassium (K)</label>
+                                    <input type="number" id="req-k" value="30" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                </div>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-3 gap-4 bg-blue-100 p-4 rounded-lg">
+                                <h4 class="col-span-full font-semibold text-lg text-blue-800">2. Fertilizer Composition (N-P-K %)</h4>
+                                <div>
+                                    <label for="fert-n" class="block text-sm font-medium text-gray-700">Nitrogen (N %)</label>
+                                    <input type="number" id="fert-n" value="46" min="0" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="fert-p" class="block text-sm font-medium text-gray-700">Phosphorus (P %)</label>
+                                    <input type="number" id="fert-p" value="0" min="0" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="fert-k" class="block text-sm font-medium text-gray-700">Potassium (K %)</label>
+                                    <input type="number" id="fert-k" value="0" min="0" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out">
+                                Calculate Fertilizer Required (kg/acre)
+                            </button>
+                        </form>
+
+                        <div id="calc-results" class="mt-6 p-4 bg-green-200 rounded-lg hidden">
+                            <h4 class="font-bold text-xl text-green-800 mb-3">Calculation Results:</h4>
+                            <p id="result-n" class="text-gray-700 font-medium"></p>
+                            <p id="result-p" class="text-gray-700 font-medium"></p>
+                            <p id="result-k" class="text-gray-700 font-medium"></p>
+                            <div id="final-result" class="mt-4 p-3 bg-green-700 text-white rounded-md text-lg font-bold"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-blue-500">
+                        <h3 class="text-2xl font-bold text-blue-700 mb-4">Comprehensive Guide to Essential Fertilizers</h3>
+                        <p class="text-gray-700 mb-4">
+                            Fertilizers are classified based on the primary nutrients they supply (the N-P-K ratio). Here are the major groups and common types used in farming:
+                        </p>
+                        
+                        <div class="space-y-6">
+                            <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                <h4 class="font-bold text-xl text-blue-800 mb-2 border-b border-blue-300 pb-1">1. Nitrogen (N) Fertilizers 🟢</h4>
+                                <p class="text-sm text-gray-600 mb-3">Crucial for **leaf and stem growth** (vegetative phase). Causes lush green colour. Apply in split doses for maximum efficiency.</p>
+                                <ul class="list-disc list-inside ml-4 space-y-1 text-gray-700">
+                                    <li>**Urea (46% N):** Most common and cheapest source. High concentration.</li>
+                                    <li>**Calcium Ammonium Nitrate (CAN) (25% N):** Neutral effect on soil pH, contains Calcium.</li>
+                                    <li>**Ammonium Sulfate (21% N):** Contains Sulfur, which is vital for oilseeds and pulses. Tends to acidify soil.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 bg-red-50 rounded-lg border border-red-200">
+                                <h4 class="font-bold text-xl text-red-800 mb-2 border-b border-red-300 pb-1">2. Phosphatic (P) Fertilizers 🔸</h4>
+                                <p class="text-sm text-gray-600 mb-3">Essential for **root growth**, flowering, fruiting, and energy transfer. Apply fully at the time of sowing/planting (basal dose).</p>
+                                <ul class="list-disc list-inside ml-4 space-y-1 text-gray-700">
+                                    <li>**Di-Ammonium Phosphate (DAP) (18-46-0):** Provides P and some N. Highly effective.</li>
+                                    <li>**Single Super Phosphate (SSP) (16% P):** Contains Phosphorus, Sulfur, and Calcium. Good for sulfur-loving crops.</li>
+                                    <li>**Triple Super Phosphate (TSP) (46% P):** Concentrated P source, but lacks N and S.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                                <h4 class="font-bold text-xl text-yellow-800 mb-2 border-b border-yellow-300 pb-1">3. Potassic (K) Fertilizers 🟡</h4>
+                                <p class="text-sm text-gray-600 mb-3">Improves **plant health**, disease resistance, water use efficiency, and **fruit/grain quality**. Needed for tuber crops like potatoes.</p>
+                                <ul class="list-disc list-inside ml-4 space-y-1 text-gray-700">
+                                    <li>**Muriate of Potash (MOP) / Potassium Chloride (0-0-60):** Most common K source. High concentration.</li>
+                                    <li>**Sulfate of Potash (SOP) / Potassium Sulfate (0-0-50):** Contains Sulfur and is preferred for chloride-sensitive crops (e.g., tobacco, grapes, potatoes).</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 bg-teal-50 rounded-lg border border-teal-200">
+                                <h4 class="font-bold text-xl text-teal-800 mb-2 border-b border-teal-300 pb-1">4. Complex/Compound (NPK) Fertilizers ✨</h4>
+                                <p class="text-sm text-gray-600 mb-3">Provide a **mix of N, P, and K** in specific ratios (e.g., 10:26:26, 12:32:16). Ideal for meeting multiple nutrient needs simultaneously.</p>
+                                <ul class="list-disc list-inside ml-4 space-y-1 text-gray-700">
+                                    <li>**20:20:0:13:** Provides N, P, and Sulfur (13%).</li>
+                                    <li>**10:26:26:** High P and K content, often used for basal application in cash crops.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                                <h4 class="font-bold text-xl text-purple-800 mb-2 border-b border-purple-300 pb-1">5. Secondary & Micronutrient Fertilizers 🔬</h4>
+                                <p class="text-sm text-gray-600 mb-3">These are needed in smaller quantities but are absolutely essential for specific metabolic functions. Deficiency leads to major yield loss.</p>
+                                <ul class="list-disc list-inside ml-4 space-y-1 text-gray-700">
+                                    <li>**Gypsum (Ca, S):** Source of Calcium and Sulfur. Also helps reclaim saline/alkaline soils.</li>
+                                    <li>**Zinc Sulfate (Zn):** Zinc is a common deficiency, especially in paddy. Essential for enzyme activity.</li>
+                                    <li>**Boron (B):** Crucial for pollination and cell wall formation. Applied typically as a foliar spray or through soil.</li>
+                                </ul>
+                            </div>
+
+                        </div>
+                    </div>
+                `
+            },
+            'Crop Tips': {
+                title: "Essential Farming Tips and Crop Management",
+                content: `
+                    <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-teal-600">
+                        <h2 class="text-3xl font-bold text-teal-800 mb-4">Smart Farming Practices</h2>
+                        <p class="text-gray-700 mb-6">
+                            Maximizing yield and profit starts with proper planning and sustainable techniques. Here are key practices to maintain a thriving agricultural farm.
+                        </p>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="bg-teal-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-xl text-teal-700 mb-2">1. Know Your Soil</h4>
+                                <p class="text-gray-600 text-sm">Always start with a comprehensive soil analysis. Understanding the nutrient profile and pH level is crucial for selecting the right crops and applying the correct type and amount of fertilizer (Source 3.1).</p>
+                            </div>
+                            <div class="bg-teal-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-xl text-teal-700 mb-2">2. Practice Crop Rotation</h4>
+                                <p class="text-gray-600 text-sm">Plant different crops in the same area during changing seasons. This replenishes specific nutrients (like nitrogen via legumes) and prevents the depletion of soil health, ensuring long-term sustainability (Source 3.3).</p>
+                            </div>
+                            <div class="bg-teal-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-xl text-teal-700 mb-2">3. Efficient Irrigation</h4>
+                                <p class="text-gray-600 text-sm">Water scarcity is a major issue. Utilize efficient water management techniques like drip irrigation and sprinkler systems to conserve water and deliver it directly to the root zone (Source 3.2).</p>
+                            </div>
+                            <div class="bg-teal-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-xl text-teal-700 mb-2">4. Market Research</h4>
+                                <p class="text-gray-600 text-sm">Before planting, research market demand and pricing trends. Selecting high-yield, disease-resistant varieties that meet current market needs ensures better profitability (Source 3.4).</p>
+                            </div>
+                            <div class="bg-teal-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-xl text-teal-700 mb-2">5. Pest Management (IPM)</h4>
+                                <p class="text-gray-600 text-sm">Adopt Integrated Pest Management, focusing on prevention, monitoring, and bio-controls before resorting to chemical solutions. This protects your crops, the environment, and consumer health (Source 3.2).</p>
+                            </div>
+                            <div class="bg-teal-50 p-4 rounded-lg shadow">
+                                <h4 class="font-bold text-xl text-teal-700 mb-2">6. Focus on Post-Harvest</h4>
+                                <p class="text-gray-600 text-sm">Proper grading, sorting, and storage (like cold storage for perishables) minimize losses and maintain the quality of produce, fetching higher market value (Source 3.1).</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            'Resources & Contact': {
+                title: "Key Resources and Contact Information",
+                content: `
+                    <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-gray-600">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4">Stay Connected and Informed</h2>
+                        <p class="text-gray-700 mb-6">
+                            Access to the right schemes and support systems can make a huge difference in your farming operation.
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 class="text-2xl font-semibold text-green-700 mb-3 border-b pb-2">Government Schemes & Support</h3>
+                                <ul class="list-disc list-inside text-gray-600 space-y-3 ml-4">
+                                    <li><strong class="text-gray-800">Soil Health Card:</strong> Get detailed, subsidized insights into your specific soil's condition and required nutrients.</li>
+                                    <li><strong class="text-gray-800">Market Linkages:</strong> Utilize online platforms (like eNAM in India) to sell produce directly and monitor market trends.</li>
+                                    <li><strong class="text-gray-800">Subsidies:</strong> Stay updated on local government schemes for seeds, equipment, and fertilizer purchases.</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold text-green-700 mb-3 border-b pb-2">Contact & Feedback</h3>
+                                <p class="text-gray-700 mb-3">
+                                    We welcome your questions and feedback to improve this platform.
+                                </p>
+                                <div class="space-y-3">
+                                    <p class="flex items-center text-gray-600">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-green-600" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                                        </svg>
+                                        <span class="font-medium">Email:</span> support@agrifarm.info
+                                    </p>
+                                    <p class="flex items-center text-gray-600">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-green-600" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.773-1.548a1 1 0 011.06-.54l4.435.74A1 1 0 0118 16.847V17a1 1 0 01-1 1h-4.477c-.965 0-1.776-.71-1.944-1.664l-.161-.902a1 1 0 00-.31-.519l-.567-.567a1 1 0 00-1.414 0l-.567.567a1 1 0 00-.31.519l-.16.902C8.252 16.29 7.441 17 6.477 17H3a1 1 0 01-1-1v-4.477c0-.965.71-1.776 1.664-1.944l.902-.161a1 1 0 00.519-.31l.567-.567a1 1 0 000-1.414l-.567-.567a1 1 0 00-.519-.31l-.902-.16C3.71 8.252 3 7.441 3 6.477V3z" />
+                                        </svg>
+                                        <span class="font-medium">Phone:</span> +91 9025467365
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentPage = 'Home';
+        const contentContainer = document.getElementById('content-container');
+        const navbar = document.getElementById('navbar');
+        let weatherChartInstance = null; // Variable to hold the Chart.js instance
+
+        // Function to calculate fertilizer required
+        function calculateFertilizer(event) {
+            event.preventDefault();
+
+            // Get required NPK (kg/acre)
+            const reqN = parseFloat(document.getElementById('req-n').value) || 0;
+            const reqP = parseFloat(document.getElementById('req-p').value) || 0;
+            const reqK = parseFloat(document.getElementById('req-k').value) || 0;
+
+            // Get fertilizer composition (NPK %)
+            const fertN = parseFloat(document.getElementById('fert-n').value) || 0;
+            const fertP = parseFloat(document.getElementById('fert-p').value) || 0;
+            const fertK = parseFloat(document.getElementById('fert-k').value) || 0;
+
+            const resultsDiv = document.getElementById('calc-results');
+            const resultN = document.getElementById('result-n');
+            const resultP = document.getElementById('result-p');
+            const resultK = document.getElementById('result-k');
+            const finalResult = document.getElementById('final-result');
+
+            let errors = [];
+            
+            // Check for zero composition for required nutrients
+            if (reqN > 0 && fertN === 0) errors.push("Cannot calculate Nitrogen fertilizer: N% in fertilizer is zero.");
+            if (reqP > 0 && fertP === 0) errors.push("Cannot calculate Phosphorus fertilizer: P% in fertilizer is zero.");
+            if (reqK > 0 && fertK === 0) errors.push("Cannot calculate Potassium fertilizer: K% in fertilizer is zero.");
+            
+            // Check for all zero inputs
+            if (reqN === 0 && reqP === 0 && reqK === 0) {
+                errors.push("Please enter required nutrient amounts (N, P, or K).");
+            }
+            if (fertN === 0 && fertP === 0 && fertK === 0) {
+                errors.push("Please enter a valid fertilizer composition (N%, P%, or K%).");
+            }
+
+            if (errors.length > 0) {
+                resultsDiv.classList.remove('hidden');
+                resultsDiv.classList.add('bg-red-200');
+                resultsDiv.classList.remove('bg-green-200');
+                finalResult.innerHTML = errors.join('<br>');
+                finalResult.classList.add('bg-red-700');
+                finalResult.classList.remove('bg-green-700');
+                resultN.textContent = '';
+                resultP.textContent = '';
+                resultK.textContent = '';
+                return;
+            }
+
+            // Calculation formula: Required Fertilizer (kg) = (Required Nutrient (kg) * 100) / Nutrient % in Fertilizer
+            const calcN = fertN > 0 ? (reqN * 100) / fertN : 0;
+            const calcP = fertP > 0 ? (reqP * 100) / fertP : 0;
+            const calcK = fertK > 0 ? (reqK * 100) / fertK : 0;
+
+            // Find the maximum amount required, as this single fertilizer will be used to meet ONE nutrient's requirement.
+            // The largest required amount determines the total fertilizer needed.
+            const totalFertilizer = Math.max(calcN, calcP, calcK);
+
+            // Display results
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.classList.add('bg-green-200');
+            resultsDiv.classList.remove('bg-red-200');
+            finalResult.classList.remove('bg-red-700');
+            finalResult.classList.add('bg-green-700');
+
+
+            resultN.textContent = `Required for N: ${calcN.toFixed(2)} kg`;
+            resultP.textContent = `Required for P: ${calcP.toFixed(2)} kg`;
+            resultK.textContent = `Required for K: ${calcK.toFixed(2)} kg`;
+            
+            let sourceNutrient = "";
+            if (totalFertilizer === calcN && reqN > 0) sourceNutrient = "Nitrogen (N)";
+            else if (totalFertilizer === calcP && reqP > 0) sourceNutrient = "Phosphorus (P)";
+            else if (totalFertilizer === calcK && reqK > 0) sourceNutrient = "Potassium (K)";
+
+            if (totalFertilizer > 0) {
+                finalResult.innerHTML = `Total **${totalFertilizer.toFixed(2)} kg** of Fertilizer is needed to meet the **${sourceNutrient}** requirement.`;
+            } else {
+                finalResult.innerHTML = `Please enter valid values to calculate the fertilizer required.`;
+            }
+
+        }
+
+        // Function to render the Chart.js graph
+        function renderWeatherChart() {
+            // Sample weather data (can be replaced with API data)
+            const weatherData = {
+                labels: ['Today', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'],
+                maxTemps: [35, 36, 37, 34, 33, 35, 36], // High in Celsius
+                minTemps: [22, 23, 23, 21, 20, 22, 23], // Low in Celsius
+                rainProb: [10, 5, 0, 15, 20, 10, 5] // % probability of rain
+            };
+
+            const ctx = document.getElementById('weatherChart').getContext('2d');
+
+            if (weatherChartInstance) {
+                weatherChartInstance.destroy(); // Destroy previous instance if it exists
+            }
+
+            weatherChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: weatherData.labels,
+                    datasets: [
+                        {
+                            label: 'Max Temp (°C)',
+                            data: weatherData.maxTemps,
+                            borderColor: 'rgb(255, 99, 132)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                            yAxisID: 'yTemp',
+                            tension: 0.3,
+                            fill: false,
+                        },
+                        {
+                            label: 'Min Temp (°C)',
+                            data: weatherData.minTemps,
+                            borderColor: 'rgb(54, 162, 235)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                            yAxisID: 'yTemp',
+                            tension: 0.3,
+                            fill: false,
+                        },
+                        {
+                            label: 'Rain Probability (%)',
+                            data: weatherData.rainProb,
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                            yAxisID: 'yRain',
+                            type: 'bar', // Use a bar chart for probability
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        yTemp: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Temperature (°C)'
+                            }
+                        },
+                        yRain: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false, // Only draw grid lines for the main y-axis
+                            },
+                            title: {
+                                display: true,
+                                text: 'Rain Probability (%)'
+                            },
+                            min: 0,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '7-Day Temperature and Rain Forecast'
+                        },
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to handle navigation and render page content
+        function navigate(pageName) {
+            currentPage = pageName;
+            
+            // 1. Update the content
+            const page = pages[pageName];
+            if (page) {
+                contentContainer.innerHTML = `
+                    <section class="mb-8">
+                        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-6 text-center">${page.title}</h1>
+                        ${page.content}
+                    </section>
+                `;
+            }
+
+            // 2. Update the navbar active state
+            Array.from(navbar.children).forEach(button => {
+                if (button.dataset.page === pageName) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+
+            // 3. Re-attach the calculator/chart event listeners if on the correct page
+            if (pageName === 'Fertilizer Guide & Prices') {
+                // Ensure calculator listener is attached when on this page
+                document.getElementById('fertilizer-calc').addEventListener('submit', calculateFertilizer);
+            } else if (pageName === 'Weather & Advisory') {
+                // Render the weather chart when on this page
+                renderWeatherChart();
+            }
+
+            // 4. Scroll to the top of the content area
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Function to build the navigation menu
+        function buildNav() {
+            Object.keys(pages).forEach(pageName => {
+                const button = document.createElement('button');
+                button.textContent = pageName;
+                button.dataset.page = pageName;
+                button.className = 'nav-item px-4 py-2 rounded-full font-medium text-sm transition duration-300 ease-in-out hover:bg-green-600 hover:text-white text-green-800';
+                button.addEventListener('click', () => navigate(pageName));
+                navbar.appendChild(button);
+            });
+        }
+
+        // Initialize the website on load
+        window.onload = function() {
+            buildNav();
+            // Start on the Home page
+            navigate('Home');
+        };
+    </script>
+</body>
+</html>
